@@ -1,0 +1,66 @@
+[
+  {
+    "word": "ability",
+    "pronunciation": "/əˈbɪl.ə.ti/",
+    "meanings": [{"pos": "n", "meaning_cn": "能力", "meaning_en": "the power to do something"}],
+    "example_sentences": [{"en": "She has the ability to solve hard problems.", "cn": "她有解决难题的能力。"}],
+    "frequency_rank": 520,
+    "tags": ["education", "core"]
+  },
+  {
+    "word": "benefit",
+    "pronunciation": "/ˈben.ɪ.fɪt/",
+    "meanings": [{"pos": "n", "meaning_cn": "益处", "meaning_en": "an advantage or profit"}],
+    "example_sentences": [{"en": "Exercise has many health benefits.", "cn": "锻炼有很多健康益处。"}],
+    "frequency_rank": 560,
+    "tags": ["health", "core"]
+  },
+  {
+    "word": "challenge",
+    "pronunciation": "/ˈtʃæl.ɪndʒ/",
+    "meanings": [{"pos": "n", "meaning_cn": "挑战", "meaning_en": "a difficult task"}],
+    "example_sentences": [{"en": "Learning English is a challenge.", "cn": "学习英语是一项挑战。"}],
+    "frequency_rank": 600,
+    "tags": ["learning"]
+  },
+  {
+    "word": "develop",
+    "pronunciation": "/dɪˈvel.əp/",
+    "meanings": [{"pos": "v", "meaning_cn": "发展", "meaning_en": "to grow or improve"}],
+    "example_sentences": [{"en": "We need to develop good habits.", "cn": "我们需要养成好习惯。"}],
+    "frequency_rank": 450,
+    "tags": ["core"]
+  },
+  {
+    "word": "environment",
+    "pronunciation": "/ɪnˈvaɪ.rən.mənt/",
+    "meanings": [{"pos": "n", "meaning_cn": "环境", "meaning_en": "the natural world around us"}],
+    "example_sentences": [{"en": "Protecting the environment is important.", "cn": "保护环境很重要。"}],
+    "frequency_rank": 640,
+    "tags": ["nature", "society"]
+  },
+  {
+    "word": "focus",
+    "pronunciation": "/ˈfoʊ.kəs/",
+    "meanings": [{"pos": "v", "meaning_cn": "专注", "meaning_en": "to give attention to one thing"}],
+    "example_sentences": [{"en": "Please focus on your homework.", "cn": "请专注于你的作业。"}],
+    "frequency_rank": 500,
+    "tags": ["learning"]
+  },
+  {
+    "word": "goal",
+    "pronunciation": "/ɡoʊl/",
+    "meanings": [{"pos": "n", "meaning_cn": "目标", "meaning_en": "an aim or desired result"}],
+    "example_sentences": [{"en": "My goal is to pass the exam.", "cn": "我的目标是通过考试。"}],
+    "frequency_rank": 700,
+    "tags": ["planning"]
+  },
+  {
+    "word": "impact",
+    "pronunciation": "/ˈɪm.pækt/",
+    "meanings": [{"pos": "n", "meaning_cn": "影响", "meaning_en": "a strong effect on something"}],
+    "example_sentences": [{"en": "Technology has a big impact on life.", "cn": "科技对生活有很大影响。"}],
+    "frequency_rank": 730,
+    "tags": ["society"]
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "word": "allocate",
+    "pronunciation": "/ˈæl.ə.keɪt/",
+    "meanings": [{"pos": "v", "meaning_cn": "分配", "meaning_en": "to give out for a purpose"}],
+    "example_sentences": [{"en": "The manager allocated tasks to everyone.", "cn": "经理给每个人分配了任务。"}],
+    "frequency_rank": 1650,
+    "tags": ["business", "management"]
+  },
+  {
+    "word": "coherent",
+    "pronunciation": "/koʊˈhɪr.ənt/",
+    "meanings": [{"pos": "adj", "meaning_cn": "连贯的", "meaning_en": "logical and well organized"}],
+    "example_sentences": [{"en": "Her explanation was clear and coherent.", "cn": "她的解释清晰且连贯。"}],
+    "frequency_rank": 1890,
+    "tags": ["writing", "academic"]
+  },
+  {
+    "word": "derive",
+    "pronunciation": "/dɪˈraɪv/",
+    "meanings": [{"pos": "v", "meaning_cn": "推导", "meaning_en": "to get something from a source"}],
+    "example_sentences": [{"en": "Many words derive from Latin.", "cn": "许多单词源自拉丁语。"}],
+    "frequency_rank": 1720,
+    "tags": ["language", "academic"]
+  },
+  {
+    "word": "empirical",
+    "pronunciation": "/ɪmˈpɪr.ɪ.kəl/",
+    "meanings": [{"pos": "adj", "meaning_cn": "经验主义的", "meaning_en": "based on observation and experiment"}],
+    "example_sentences": [{"en": "The study offers empirical evidence.", "cn": "这项研究提供了实证证据。"}],
+    "frequency_rank": 2300,
+    "tags": ["academic", "research"]
+  },
+  {
+    "word": "fluctuate",
+    "pronunciation": "/ˈflʌk.tʃu.eɪt/",
+    "meanings": [{"pos": "v", "meaning_cn": "波动", "meaning_en": "to change frequently"}],
+    "example_sentences": [{"en": "Oil prices fluctuate every week.", "cn": "油价每周波动。"}],
+    "frequency_rank": 2100,
+    "tags": ["economy"]
+  },
+  {
+    "word": "hypothesis",
+    "pronunciation": "/haɪˈpɑː.θə.sɪs/",
+    "meanings": [{"pos": "n", "meaning_cn": "假设", "meaning_en": "a proposed explanation"}],
+    "example_sentences": [{"en": "The hypothesis needs further testing.", "cn": "这个假设需要进一步测试。"}],
+    "frequency_rank": 1950,
+    "tags": ["research", "academic"]
+  },
+  {
+    "word": "integrate",
+    "pronunciation": "/ˈɪn.tɪ.ɡreɪt/",
+    "meanings": [{"pos": "v", "meaning_cn": "整合", "meaning_en": "to combine parts into a whole"}],
+    "example_sentences": [{"en": "The team integrated new tools into the system.", "cn": "团队将新工具整合进系统。"}],
+    "frequency_rank": 1320,
+    "tags": ["technology", "management"]
+  },
+  {
+    "word": "notion",
+    "pronunciation": "/ˈnoʊ.ʃən/",
+    "meanings": [{"pos": "n", "meaning_cn": "观念", "meaning_en": "an idea or belief"}],
+    "example_sentences": [{"en": "He rejected the notion that failure is final.", "cn": "他否定了失败不可逆转的观念。"}],
+    "frequency_rank": 1580,
+    "tags": ["thinking"]
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "word": "adapt",
+    "pronunciation": "/əˈdæpt/",
+    "meanings": [{"pos": "v", "meaning_cn": "适应", "meaning_en": "to change to fit a new situation"}],
+    "example_sentences": [{"en": "Students adapt to college life quickly.", "cn": "学生很快适应大学生活。"}],
+    "frequency_rank": 910,
+    "tags": ["learning", "life"]
+  },
+  {
+    "word": "analyze",
+    "pronunciation": "/ˈæn.əl.aɪz/",
+    "meanings": [{"pos": "v", "meaning_cn": "分析", "meaning_en": "to examine something carefully"}],
+    "example_sentences": [{"en": "We analyze the data in class.", "cn": "我们在课上分析数据。"}],
+    "frequency_rank": 980,
+    "tags": ["academic"]
+  },
+  {
+    "word": "concept",
+    "pronunciation": "/ˈkɑːn.sept/",
+    "meanings": [{"pos": "n", "meaning_cn": "概念", "meaning_en": "an abstract idea"}],
+    "example_sentences": [{"en": "This concept is easy to understand.", "cn": "这个概念很容易理解。"}],
+    "frequency_rank": 1040,
+    "tags": ["academic", "core"]
+  },
+  {
+    "word": "efficient",
+    "pronunciation": "/ɪˈfɪʃ.ənt/",
+    "meanings": [{"pos": "adj", "meaning_cn": "高效的", "meaning_en": "working well without waste"}],
+    "example_sentences": [{"en": "She found an efficient way to study.", "cn": "她找到了一种高效学习方法。"}],
+    "frequency_rank": 1200,
+    "tags": ["academic"]
+  },
+  {
+    "word": "illustrate",
+    "pronunciation": "/ˈɪl.ə.streɪt/",
+    "meanings": [{"pos": "v", "meaning_cn": "说明", "meaning_en": "to explain with examples"}],
+    "example_sentences": [{"en": "The teacher illustrated the rule with examples.", "cn": "老师用例子说明了规则。"}],
+    "frequency_rank": 1450,
+    "tags": ["academic", "writing"]
+  },
+  {
+    "word": "maintain",
+    "pronunciation": "/meɪnˈteɪn/",
+    "meanings": [{"pos": "v", "meaning_cn": "保持", "meaning_en": "to continue to have something"}],
+    "example_sentences": [{"en": "It is hard to maintain a healthy lifestyle.", "cn": "保持健康生活方式并不容易。"}],
+    "frequency_rank": 880,
+    "tags": ["life"]
+  },
+  {
+    "word": "option",
+    "pronunciation": "/ˈɑːp.ʃən/",
+    "meanings": [{"pos": "n", "meaning_cn": "选项", "meaning_en": "a choice"}],
+    "example_sentences": [{"en": "You have two options.", "cn": "你有两个选项。"}],
+    "frequency_rank": 760,
+    "tags": ["decision"]
+  },
+  {
+    "word": "resource",
+    "pronunciation": "/ˈriː.sɔːrs/",
+    "meanings": [{"pos": "n", "meaning_cn": "资源", "meaning_en": "something useful you can use"}],
+    "example_sentences": [{"en": "The library is a useful learning resource.", "cn": "图书馆是有用的学习资源。"}],
+    "frequency_rank": 1120,
+    "tags": ["academic", "learning"]
+  }
+]

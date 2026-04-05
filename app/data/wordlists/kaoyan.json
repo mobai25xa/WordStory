@@ -1,0 +1,66 @@
+[
+  {
+    "word": "articulate",
+    "pronunciation": "/ɑːrˈtɪk.jə.lət/",
+    "meanings": [{"pos": "adj", "meaning_cn": "善于表达的", "meaning_en": "able to express ideas clearly"}],
+    "example_sentences": [{"en": "She is articulate in both speech and writing.", "cn": "她在口头和书面表达上都很清晰。"}],
+    "frequency_rank": 2400,
+    "tags": ["communication"]
+  },
+  {
+    "word": "constrain",
+    "pronunciation": "/kənˈstreɪn/",
+    "meanings": [{"pos": "v", "meaning_cn": "限制", "meaning_en": "to limit or restrict"}],
+    "example_sentences": [{"en": "Limited funding constrained the project.", "cn": "有限的资金限制了这个项目。"}],
+    "frequency_rank": 2600,
+    "tags": ["academic", "policy"]
+  },
+  {
+    "word": "discourse",
+    "pronunciation": "/ˈdɪs.kɔːrs/",
+    "meanings": [{"pos": "n", "meaning_cn": "论述", "meaning_en": "formal discussion of a topic"}],
+    "example_sentences": [{"en": "The article changed public discourse.", "cn": "这篇文章改变了公共讨论。"}],
+    "frequency_rank": 2750,
+    "tags": ["academic", "writing"]
+  },
+  {
+    "word": "feasible",
+    "pronunciation": "/ˈfiː.zə.bəl/",
+    "meanings": [{"pos": "adj", "meaning_cn": "可行的", "meaning_en": "possible and practical"}],
+    "example_sentences": [{"en": "The team proposed a feasible plan.", "cn": "团队提出了一个可行方案。"}],
+    "frequency_rank": 2480,
+    "tags": ["planning"]
+  },
+  {
+    "word": "inference",
+    "pronunciation": "/ˈɪn.fɚ.əns/",
+    "meanings": [{"pos": "n", "meaning_cn": "推断", "meaning_en": "a conclusion based on evidence"}],
+    "example_sentences": [{"en": "Her inference was based on strong data.", "cn": "她的推断基于有力的数据。"}],
+    "frequency_rank": 2680,
+    "tags": ["logic", "research"]
+  },
+  {
+    "word": "paradigm",
+    "pronunciation": "/ˈper.ə.daɪm/",
+    "meanings": [{"pos": "n", "meaning_cn": "范式", "meaning_en": "a typical model or pattern"}],
+    "example_sentences": [{"en": "The discovery changed the scientific paradigm.", "cn": "这项发现改变了科学范式。"}],
+    "frequency_rank": 3100,
+    "tags": ["academic", "research"]
+  },
+  {
+    "word": "synthesize",
+    "pronunciation": "/ˈsɪn.θə.saɪz/",
+    "meanings": [{"pos": "v", "meaning_cn": "综合", "meaning_en": "to combine ideas into a whole"}],
+    "example_sentences": [{"en": "Students must synthesize different viewpoints.", "cn": "学生必须综合不同观点。"}],
+    "frequency_rank": 2950,
+    "tags": ["academic", "writing"]
+  },
+  {
+    "word": "viable",
+    "pronunciation": "/ˈvaɪ.ə.bəl/",
+    "meanings": [{"pos": "adj", "meaning_cn": "可行的", "meaning_en": "capable of working successfully"}],
+    "example_sentences": [{"en": "We need a viable long-term strategy.", "cn": "我们需要一个可行的长期策略。"}],
+    "frequency_rank": 2520,
+    "tags": ["planning", "strategy"]
+  }
+]

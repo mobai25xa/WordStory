@@ -1,0 +1,66 @@
+[
+  {
+    "word": "apple",
+    "pronunciation": "/ˈæp.əl/",
+    "meanings": [{"pos": "n", "meaning_cn": "苹果", "meaning_en": "a common round fruit"}],
+    "example_sentences": [{"en": "I eat an apple every day.", "cn": "我每天吃一个苹果。"}],
+    "frequency_rank": 420,
+    "tags": ["daily", "food"]
+  },
+  {
+    "word": "book",
+    "pronunciation": "/bʊk/",
+    "meanings": [{"pos": "n", "meaning_cn": "书", "meaning_en": "a set of written pages"}],
+    "example_sentences": [{"en": "This book is very interesting.", "cn": "这本书很有趣。"}],
+    "frequency_rank": 360,
+    "tags": ["school", "daily"]
+  },
+  {
+    "word": "clean",
+    "pronunciation": "/kliːn/",
+    "meanings": [{"pos": "adj", "meaning_cn": "干净的", "meaning_en": "not dirty"}],
+    "example_sentences": [{"en": "Keep your desk clean.", "cn": "保持你的书桌干净。"}],
+    "frequency_rank": 780,
+    "tags": ["daily"]
+  },
+  {
+    "word": "dance",
+    "pronunciation": "/dæns/",
+    "meanings": [{"pos": "v", "meaning_cn": "跳舞", "meaning_en": "to move to music"}],
+    "example_sentences": [{"en": "They dance at the party.", "cn": "他们在聚会上跳舞。"}],
+    "frequency_rank": 940,
+    "tags": ["activity"]
+  },
+  {
+    "word": "early",
+    "pronunciation": "/ˈɜːr.li/",
+    "meanings": [{"pos": "adv", "meaning_cn": "早地", "meaning_en": "before the expected time"}],
+    "example_sentences": [{"en": "She arrived early.", "cn": "她到得很早。"}],
+    "frequency_rank": 650,
+    "tags": ["time"]
+  },
+  {
+    "word": "friend",
+    "pronunciation": "/frend/",
+    "meanings": [{"pos": "n", "meaning_cn": "朋友", "meaning_en": "a person you like and trust"}],
+    "example_sentences": [{"en": "He is my best friend.", "cn": "他是我最好的朋友。"}],
+    "frequency_rank": 430,
+    "tags": ["people"]
+  },
+  {
+    "word": "garden",
+    "pronunciation": "/ˈɡɑːr.dən/",
+    "meanings": [{"pos": "n", "meaning_cn": "花园", "meaning_en": "an area where plants are grown"}],
+    "example_sentences": [{"en": "We grow flowers in the garden.", "cn": "我们在花园里种花。"}],
+    "frequency_rank": 1080,
+    "tags": ["nature"]
+  },
+  {
+    "word": "happy",
+    "pronunciation": "/ˈhæp.i/",
+    "meanings": [{"pos": "adj", "meaning_cn": "快乐的", "meaning_en": "feeling pleasure"}],
+    "example_sentences": [{"en": "I feel happy today.", "cn": "我今天很开心。"}],
+    "frequency_rank": 510,
+    "tags": ["emotion"]
+  }
+]
