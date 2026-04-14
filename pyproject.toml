@@ -25,6 +25,9 @@ dev = [
   "pytest-httpx>=0.30",
 ]
 
+[tool.pytest.ini_options]
+addopts = "-p no:cacheprovider"
+
 [build-system]
 requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"

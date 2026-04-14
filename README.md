@@ -1,135 +1,180 @@
-当前项目的本地启动方式是：
+# WordStory
 
-  - Docker 只启动 Postgres 和 Redis
-  - 后端本机跑 FastAPI
-  - 前端本机跑 Next.js
+WordStory 是一个“通过故事学单词”的全栈项目：后端负责词库、生成、测验与复习逻辑，前端提供从 onboarding 到阅读、测验、复习、统计的完整学习流程。
 
-  配置来源可以看这里：
-  WordStory/.env.example
-  WordStory/docker-compose.yml
-  WordStory/front/lib/api/client.ts
+## 项目结构
 
-  前置条件
+```text
+WordStory/
+├─ app/                  # FastAPI 后端
+├─ tests/                # 后端测试
+├─ scripts/              # 数据导入脚本
+├─ front/                # Next.js 前端
+├─ docker-compose.yml    # Postgres + Redis
+├─ pyproject.toml
+└─ README.md
+```
 
-  - 已安装 Docker Desktop
-  - 已安装 Python 3.11+
-  - 已安装 Node.js
-  - 在 Windows PowerShell 下操作
+## 技术栈
 
-  第一次启动
+- 后端：FastAPI + SQLAlchemy + Alembic + PostgreSQL + Redis
+- 前端：Next.js (App Router) + React + TypeScript + Tailwind CSS
 
-  1. 进入后端目录。
+## 本地启动（推荐）
 
-  cd D:\Code\Zed\Year2026\Mar0312\english_agent\WordStory
+当前推荐模式：
 
-  2. 准备后端环境变量。
+- Docker 仅启动 `Postgres` 和 `Redis`
+- 后端在本机运行 `FastAPI`
+- 前端在本机运行 `Next.js`
 
-  Copy-Item .env.example .env
+### 1) 准备环境
 
-  3. 打开 .env，至少确认这些值：
+- Docker Desktop
+- Python 3.11+
+- Node.js 20+
 
-  - DATABASE_URL=postgresql+asyncpg://postgres:password@localhost:5432/wordstory
-  - REDIS_URL=redis://localhost:6379/0
-  - JWT_SECRET_KEY=你自己的密钥
-  - LLM_API_KEY=你的真实 Key
-  - LLM_API_BASE_URL=你的 provider 地址
-  - LLM_MODEL=你的模型名
+### 2) 配置后端环境变量
 
-  4. 启动数据库和 Redis。
+在仓库根目录（`WordStory/`）执行：
 
-  docker compose up -d
+```powershell
+Copy-Item .env.example .env
+```
 
-  5. 准备 Python 虚拟环境。
-     如果仓库里的 .venv 可直接用：
+然后编辑 `.env`，确认至少以下变量：
 
-  .\.venv\Scripts\Activate.ps1
+```env
+DATABASE_URL=postgresql+asyncpg://postgres:password@localhost:5432/wordstory
+REDIS_URL=redis://localhost:6380/0
+JWT_SECRET_KEY=your-secret-key
+LLM_API_KEY=your-llm-api-key
+LLM_API_BASE_URL=https://api.openai.com/v1
+LLM_MODEL=gpt-4o
+```
 
-  如果没有 .venv：
+说明：`docker-compose.yml` 当前把 Redis 映射为 `6380:6379`，所以本机访问应使用 `6380`。
 
-  python -m venv .venv
-  .\.venv\Scripts\Activate.ps1
-  pip install -r requirements.txt
+### 3) 启动数据库与缓存
 
-  6. 执行数据库迁移。
+```powershell
+docker compose up -d
+```
 
-  alembic upgrade head
+### 4) 安装后端依赖
 
-  7. 如果数据库里还没有单词数据，导入一次。
-     这一步很重要，否则故事生成时可能没有词可选。
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-  python scripts/import_wordlists.py
+如果 `.venv` 已存在，直接激活后执行 `pip install -r requirements.txt` 即可。
 
-  8. 启动后端。
+### 5) 执行数据库迁移
 
-  uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```powershell
+alembic upgrade head
+```
 
-  后端启动后可访问：
+### 6) 导入词库数据（首次强烈建议）
 
-  - API 根地址：http://127.0.0.1:8000
-  - Swagger：http://127.0.0.1:8000/docs
+```powershell
+python scripts/import_wordlists.py
+```
 
-  启动前端
+如果不导入词库，故事生成时可能因无词可选而效果异常。
 
-  1. 新开一个 PowerShell 窗口。
+### 7) 启动后端
 
-  cd D:\Code\Zed\Year2026\Mar0312\english_agent\WordStory\front
+```powershell
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
 
-  2. 如果是第一次，安装依赖。
+后端访问地址：
 
-  npm install
+- API 根地址：`http://127.0.0.1:8000`
+- Swagger：`http://127.0.0.1:8000/docs`
 
-  3. 可选：如果后端不是跑在 127.0.0.1:8000，创建 front/.env.local：
+### 8) 启动前端
 
-  Set-Content .env.local "NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000"
+新开一个终端，进入 `front/`：
 
-  4. 启动前端。
+```powershell
+cd front
+npm install
+npm run dev
+```
 
-  npm run dev
+前端默认地址：`http://127.0.0.1:3000`
 
-  前端地址：
+如需改前端 API 地址，在 `front/.env.local` 添加：
 
-  - http://127.0.0.1:3000
+```env
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
+```
 
-  运行后怎么验证
+## 首次使用流程（产品视角）
 
-  1. 打开 http://127.0.0.1:3000
-  2. 注册账号并登录
-  3. 完成 onboarding
-  4. 进入设置页 /settings
-  5. 填写 API Base URL、API Key、模型
-  6. 去 /story/create 测试生成故事
+1. 打开 `http://127.0.0.1:3000`
+2. 注册并登录
+3. 完成 onboarding
+4. 进入 `/settings` 配置 LLM（API Base URL、API Key、模型）
+5. 进入 `/story/create` 生成故事并开始学习
 
-  日常开发时的最简启动
-  如果依赖已经装好、数据也已经导入过，以后通常只要：
+## 开发常用命令
 
-  终端 1：
+在 `WordStory/` 根目录：
 
-  cd D:\Code\Zed\Year2026\Mar0312\english_agent\WordStory
-  docker compose up -d
-  .\.venv\Scripts\Activate.ps1
-  uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```powershell
+docker compose up -d
+docker compose down
+alembic upgrade head
+python scripts/import_wordlists.py
+pytest tests/ -v
+```
 
-  终端 2：
+在 `WordStory/front/`：
 
-  cd D:\Code\Zed\Year2026\Mar0312\english_agent\WordStory\front
-  npm run dev
+```powershell
+npm run dev
+npm run lint
+npm run build
+```
 
-  停止
+## 测试说明
 
-  - 停前后端：各自终端里 Ctrl+C
-  - 停数据库和 Redis：
+- 后端测试位于 `tests/`，使用 `pytest`
+- 已在 `pyproject.toml` 配置默认参数，禁用 `cacheprovider`，避免某些 Windows 环境产生 `pytest-cache-files-*` 临时目录残留
 
-  cd D:\Code\Zed\Year2026\Mar0312\english_agent\WordStory
-  docker compose down
+## 常见问题
 
-  常见补充
+### 1) Redis 连不上
 
-  - 改了数据库模型后，要重新跑：
+如果你使用本仓库 `docker-compose.yml`，请确认 `.env` 中是：
 
-  alembic upgrade head
+```env
+REDIS_URL=redis://localhost:6380/0
+```
 
-  - 只做前端检查，不必启动后端：
+### 2) 故事生成失败
 
-  npm run lint
-  npx tsc --noEmit
-  npm run build
+优先检查：
+
+- `/settings` 是否配置了可用的 LLM API Base URL / API Key / Model
+- 后端 `.env` 是否配置了可用的 LLM 参数
+
+### 3) 有接口但没有可学词汇
+
+确认已执行：
+
+```powershell
+python scripts/import_wordlists.py
+```
+
+## 推送到 GitHub 前检查清单
+
+- `.env`、本地密钥、私有 URL 未提交
+- `pytest tests/ -v` 可通过
+- `front` 下 `npm run lint` 可通过
+- README 中命令与端口与实际配置一致

@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils"
 import { generateStory } from "@/lib/api/stories"
 import { ApiError, getAuthToken } from "@/lib/api/client"
 import { setCurrentStoryId } from "@/lib/app-state"
+import { getStorySelection, type StorySelectionWord } from "@/lib/api/story-selection"
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -47,9 +48,6 @@ const LENGTHS = [
   { id: "long", label: "长篇", sub: "600词" },
 ]
 
-const NEW_WORDS_POOL = ["elaborate", "perceive", "genuine", "profound", "subtle", "inevitable", "ambiguous", "resilient", "coherent", "obscure"]
-const REVIEW_WORDS_POOL = ["abandon", "contribute", "significant", "comprehensive", "demonstrate", "emphasize"]
-
 const GENERATION_STEPS = ["分析词汇", "构建情节", "生成故事", "质量检查"]
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -61,15 +59,20 @@ export default function StoryCreatePage() {
   const [description, setDescription] = useState("")
   const [descOpen, setDescOpen] = useState(false)
   const [length, setLength] = useState("medium")
-  const [newWordCount, setNewWordCount] = useState([6])
+  const [newWordCount, setNewWordCount] = useState(6)
   const [includeReview, setIncludeReview] = useState(true)
   const [serialMode, setSerialMode] = useState(false)
-  const [newWords, setNewWords] = useState(NEW_WORDS_POOL.slice(0, 6))
-  const [reviewWords, setReviewWords] = useState(REVIEW_WORDS_POOL.slice(0, 4))
+  const [newWords, setNewWords] = useState<StorySelectionWord[]>([])
+  const [reviewWords, setReviewWords] = useState<StorySelectionWord[]>([])
+  const [dueReviewTotal, setDueReviewTotal] = useState(0)
+  const [previewLoading, setPreviewLoading] = useState(true)
+  const [previewError, setPreviewError] = useState<string | null>(null)
+  const [excludedWordIds, setExcludedWordIds] = useState<string[]>([])
   const [isGenerating, setIsGenerating] = useState(false)
   const [generationProgress, setGenerationProgress] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const requestVersionRef = useRef(0)
+  const previewRequestVersionRef = useRef(0)
   const generationStep = Math.min(
     Math.floor((generationProgress / 100) * GENERATION_STEPS.length),
     GENERATION_STEPS.length - 1,
@@ -82,16 +85,27 @@ export default function StoryCreatePage() {
   }
 
   const handleNewWordCount = (val: number[]) => {
-    setNewWordCount(val)
-    const shuffled = [...NEW_WORDS_POOL].sort(() => Math.random() - 0.5)
-    setNewWords(shuffled.slice(0, val[0]))
+    setNewWordCount(val[0] ?? 6)
+    setExcludedWordIds([])
   }
 
   const refreshWords = () => {
-    const shuffledNew = [...NEW_WORDS_POOL].sort(() => Math.random() - 0.5)
-    const shuffledReview = [...REVIEW_WORDS_POOL].sort(() => Math.random() - 0.5)
-    setNewWords(shuffledNew.slice(0, newWordCount[0]))
-    setReviewWords(shuffledReview.slice(0, 4))
+    if (previewLoading) return
+
+    const currentWordIds = [...newWords, ...reviewWords].map((word) => word.word_id)
+    if (currentWordIds.length === 0) return
+
+    setExcludedWordIds((prev) => {
+      const seen = new Set(prev)
+      const next = [...prev]
+      for (const wordId of currentWordIds) {
+        if (!seen.has(wordId)) {
+          seen.add(wordId)
+          next.push(wordId)
+        }
+      }
+      return next
+    })
   }
 
   function cancelGenerating() {
@@ -129,7 +143,7 @@ export default function StoryCreatePage() {
           theme: mode === "free" ? undefined : selectedThemeLabel,
           custom_prompt: promptBits.length > 0 ? promptBits.join(" ") : undefined,
           story_length: length as "short" | "medium" | "long",
-          new_word_count: newWordCount[0],
+          new_word_count: newWordCount,
           include_review: includeReview,
         },
         token,
@@ -159,6 +173,67 @@ export default function StoryCreatePage() {
     }, 180)
     return () => clearInterval(interval)
   }, [isGenerating])
+
+  useEffect(() => {
+    let cancelled = false
+    const timer = window.setTimeout(async () => {
+      const token = getAuthToken()
+      const currentVersion = previewRequestVersionRef.current + 1
+      previewRequestVersionRef.current = currentVersion
+
+      if (!token) {
+        if (!cancelled && previewRequestVersionRef.current === currentVersion) {
+          setPreviewError("登录状态已失效，请重新登录")
+          setPreviewLoading(false)
+          setNewWords([])
+          setReviewWords([])
+          setDueReviewTotal(0)
+        }
+        return
+      }
+
+      setPreviewLoading(true)
+      setPreviewError(null)
+
+      try {
+        const response = await getStorySelection(
+          {
+            new_word_count: newWordCount,
+            include_review: includeReview,
+            exclude_word_ids: excludedWordIds,
+          },
+          token,
+        )
+
+        if (cancelled || previewRequestVersionRef.current !== currentVersion) return
+
+        if (response.target_words.length === 0 && excludedWordIds.length > 0) {
+          setExcludedWordIds([])
+          return
+        }
+
+        setNewWords(response.new_words)
+        setReviewWords(response.review_words)
+        setDueReviewTotal(response.due_review_total)
+      } catch (err) {
+        if (cancelled || previewRequestVersionRef.current !== currentVersion) return
+        const message = err instanceof ApiError ? err.message : "获取目标词预览失败，请稍后重试"
+        setPreviewError(message)
+        setNewWords([])
+        setReviewWords([])
+        setDueReviewTotal(0)
+      } finally {
+        if (!cancelled && previewRequestVersionRef.current === currentVersion) {
+          setPreviewLoading(false)
+        }
+      }
+    }, 250)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [excludedWordIds, includeReview, newWordCount])
 
   // ── Loading Screen ─────────────────────────────────────────────────────────
   if (isGenerating) {
@@ -388,13 +463,13 @@ export default function StoryCreatePage() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs font-medium text-muted-foreground">新词数量</p>
-              <span className="text-sm font-bold text-primary tabular-nums">{newWordCount[0]} 个新词</span>
+              <span className="text-sm font-bold text-primary tabular-nums">{newWordCount} 个新词</span>
             </div>
             <Slider
               min={3}
               max={10}
               step={1}
-              value={newWordCount}
+              value={[newWordCount]}
               onValueChange={handleNewWordCount}
               className="w-full"
             />
@@ -408,11 +483,16 @@ export default function StoryCreatePage() {
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1">
               <p className="text-sm font-medium text-foreground">包含待复习词</p>
-              <p className="text-xs text-muted-foreground mt-0.5">系统检测到 12 个词需要复习</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {previewLoading ? "正在检测待复习词..." : `系统检测到 ${dueReviewTotal} 个词需要复习`}
+              </p>
             </div>
             <Switch
               checked={includeReview}
-              onCheckedChange={setIncludeReview}
+              onCheckedChange={(checked) => {
+                setIncludeReview(checked)
+                setExcludedWordIds([])
+              }}
             />
           </div>
 
@@ -446,17 +526,23 @@ export default function StoryCreatePage() {
                 {newWords.length} 个
               </span>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {newWords.map((word) => (
-                <Badge
-                  key={word}
-                  className="text-xs font-medium px-2.5 py-1 rounded-lg"
-                  style={{ backgroundColor: "#FFFBEB", color: "#92400E", border: "1px solid #FDE68A" }}
-                >
-                  {word}
-                </Badge>
-              ))}
-            </div>
+            {newWords.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {newWords.map((word) => (
+                  <Badge
+                    key={word.word_id}
+                    className="text-xs font-medium px-2.5 py-1 rounded-lg"
+                    style={{ backgroundColor: "#FFFBEB", color: "#92400E", border: "1px solid #FDE68A" }}
+                  >
+                    {word.word}
+                  </Badge>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                {previewLoading ? "正在匹配新词..." : "当前没有匹配到可用新词"}
+              </p>
+            )}
           </div>
 
           {/* Review words */}
@@ -471,28 +557,39 @@ export default function StoryCreatePage() {
                   {reviewWords.length} 个
                 </span>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {reviewWords.map((word) => (
-                  <Badge
-                    key={word}
-                    className="text-xs font-medium px-2.5 py-1 rounded-lg"
-                    style={{ backgroundColor: "#EEF2FF", color: "#4338CA", border: "1px solid #C7D2FE" }}
-                  >
-                    {word}
-                  </Badge>
-                ))}
-              </div>
+              {reviewWords.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {reviewWords.map((word) => (
+                    <Badge
+                      key={word.word_id}
+                      className="text-xs font-medium px-2.5 py-1 rounded-lg"
+                      style={{ backgroundColor: "#EEF2FF", color: "#4338CA", border: "1px solid #C7D2FE" }}
+                    >
+                      {word.word}
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {previewLoading ? "正在匹配复习词..." : "当前没有可加入本篇的复习词"}
+                </p>
+              )}
             </div>
+          )}
+
+          {previewError && (
+            <p className="mb-4 text-xs text-red-500">{previewError}</p>
           )}
 
           {/* Refresh button */}
           <div className="flex justify-end">
             <button
               onClick={refreshWords}
+              disabled={previewLoading}
               className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1.5 rounded-lg hover:bg-muted"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
-              换一批
+              <RefreshCw className={cn("w-3.5 h-3.5", previewLoading && "animate-spin")} />
+              {previewLoading ? "匹配中..." : "换一批"}
             </button>
           </div>
         </Card>

@@ -3,6 +3,7 @@ import asyncio
 import pytest
 
 from app.models import Word
+from app.services.llm_service import OpenAICompatibleLLMService
 
 
 @pytest.fixture
@@ -68,7 +69,12 @@ def _bootstrap_user_words(client, token: str) -> None:
     assert response.status_code == 200
 
 
-def test_story_generate_list_detail(client, seeded_words):
+def test_story_generate_list_detail(client, seeded_words, monkeypatch):
+    async def fake_generate_story(self, user, payload):
+        return "A simple English story for quiz tests."
+
+    monkeypatch.setattr(OpenAICompatibleLLMService, "generate_story", fake_generate_story)
+
     token = _register_token(client, "story-list@example.com")
     _bootstrap_user_words(client, token)
     headers = {"Authorization": f"Bearer {token}"}
@@ -97,7 +103,12 @@ def test_story_generate_list_detail(client, seeded_words):
     assert len(detail_payload["target_words"]) >= 1
 
 
-def test_story_complete_favorite_and_quiz(client, seeded_words):
+def test_story_complete_favorite_and_quiz(client, seeded_words, monkeypatch):
+    async def fake_generate_story(self, user, payload):
+        return "A simple English story for quiz tests."
+
+    monkeypatch.setattr(OpenAICompatibleLLMService, "generate_story", fake_generate_story)
+
     token = _register_token(client, "story-quiz@example.com")
     _bootstrap_user_words(client, token)
     headers = {"Authorization": f"Bearer {token}"}

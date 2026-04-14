@@ -3,6 +3,7 @@ import asyncio
 import pytest
 
 from app.models import Word
+from app.services.llm_service import OpenAICompatibleLLMService
 
 
 @pytest.fixture
@@ -53,7 +54,12 @@ def _register_token(client, email: str) -> str:
     return response.json()["access_token"]
 
 
-def test_user_review_statistics_endpoints(client, seeded_words):
+def test_user_review_statistics_endpoints(client, seeded_words, monkeypatch):
+    async def fake_generate_story(self, user, payload):
+        return "A simple English story for statistics tests."
+
+    monkeypatch.setattr(OpenAICompatibleLLMService, "generate_story", fake_generate_story)
+
     token = _register_token(client, "stats-user@example.com")
     headers = {"Authorization": f"Bearer {token}"}
 

@@ -16,6 +16,12 @@ from app.schemas.word import (
     WordDetail,
     WordListResponse,
 )
+from app.schemas.story_selection import (
+    StorySelectionRequest,
+    StorySelectionResponse,
+    StorySelectionWordItem,
+)
+from app.services.word_selector import WordSelector
 from app.services.word_service import WordService
 
 router = APIRouter()
@@ -94,6 +100,47 @@ async def get_my_word_detail(
 ) -> UserWordDetailResponse:
     service = WordService(db)
     return await service.get_user_word_detail(user_id=current_user.id, word_id=word_id)
+
+
+@router.post("/story-selection", response_model=StorySelectionResponse)
+async def get_story_selection(
+    payload: StorySelectionRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> StorySelectionResponse:
+    level = LevelEnum(current_user.current_level)
+    word_service = WordService(db)
+    await word_service.init_user_words(user_id=current_user.id, level=level)
+
+    max_review_words = payload.max_review_words
+    if max_review_words is None:
+        max_review_words = min(4, payload.new_word_count)
+
+    selection = await WordSelector(db).select_words_for_story(
+        user_id=current_user.id,
+        level=level,
+        new_word_count=payload.new_word_count,
+        include_review=payload.include_review,
+        max_review_words=max_review_words,
+        exclude_word_ids=payload.exclude_word_ids,
+    )
+
+    def to_item(word) -> StorySelectionWordItem:
+        return StorySelectionWordItem(
+            word_id=word.word_id,
+            word=word.word,
+            pronunciation=word.pronunciation,
+            meanings=word.meanings or [],
+            is_new=word.is_new,
+            current_familiarity=word.current_familiarity,
+        )
+
+    return StorySelectionResponse(
+        target_words=[to_item(item) for item in selection.target_words],
+        new_words=[to_item(item) for item in selection.new_words],
+        review_words=[to_item(item) for item in selection.review_words],
+        due_review_total=selection.due_review_total,
+    )
 
 
 @router.get("/{word_id}", response_model=WordDetail)

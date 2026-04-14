@@ -6,6 +6,7 @@ import { Bell, BookOpen, ChevronRight, Flame, RefreshCw, Sparkles, Star, Zap } f
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { AppBottomNav } from "@/components/layout/app-bottom-nav"
 import { ApiError, getAuthToken } from "@/lib/api/client"
 import { getMe } from "@/lib/api/users"
@@ -35,6 +36,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [nickname, setNickname] = useState("学习者")
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
   const [level, setLevel] = useState("cet4")
   const [streakDays, setStreakDays] = useState(0)
   const [masteredWords, setMasteredWords] = useState(0)
@@ -68,6 +70,7 @@ export default function DashboardPage() {
 
         if (!mounted) return
         setNickname(me.nickname || "学习者")
+        setAvatarUrl(me.avatar_url ?? null)
         setLevel(me.current_level)
         setStreakDays(overview.streak_days)
         setMasteredWords(overview.mastered_words)
@@ -96,6 +99,8 @@ export default function DashboardPage() {
     return Math.max(0, Math.min(100, Math.round((masteredWords / levelTotal) * 100)))
   }, [levelTotal, masteredWords])
   const ongoingStory = recentStories.find((story) => !story.is_completed) ?? null
+  const avatarInitial = nickname.trim().slice(0, 1) || "你"
+  const reviewNoticeCount = dueToday
 
   return (
     <div className="min-h-screen bg-background font-sans">
@@ -115,16 +120,34 @@ export default function DashboardPage() {
 
           {/* Right actions */}
           <div className="flex items-center gap-3">
-            <button className="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors">
-              <Bell className="w-5 h-5 text-muted-foreground" strokeWidth={1.8} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
-            </button>
-            <button
-              className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-sm"
-              style={{ background: "linear-gradient(135deg, #4F46E5, #7C3AED)" }}
+            <Link
+              href="/review"
+              className="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors"
+              aria-label="查看复习提醒"
             >
-              明
-            </button>
+              <Bell className="w-5 h-5 text-muted-foreground" strokeWidth={1.8} />
+              {reviewNoticeCount > 0 && (
+                <span
+                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500"
+                  title={`${reviewNoticeCount} 个待复习词汇`}
+                />
+              )}
+            </Link>
+            <Link
+              href="/settings"
+              className="rounded-full"
+              aria-label="前往个人设置"
+            >
+              <Avatar className="w-9 h-9 shadow-sm">
+                {avatarUrl ? <AvatarImage src={avatarUrl} alt={`${nickname} 的头像`} /> : null}
+                <AvatarFallback
+                  className="text-white text-sm font-bold"
+                  style={{ background: "linear-gradient(135deg, #4F46E5, #7C3AED)" }}
+                >
+                  {avatarInitial}
+                </AvatarFallback>
+              </Avatar>
+            </Link>
           </div>
         </div>
       </header>

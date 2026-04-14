@@ -28,6 +28,7 @@ class WordSelectionResult:
     review_words: list[SelectedWord]
     scaffold_words: list[str]
     avoid_words: list[str]
+    due_review_total: int
 
     @property
     def must_include_words(self) -> list[str]:
@@ -82,21 +83,28 @@ class WordSelector:
         due_review_rows: list[tuple[UserWord, Word]] = []
         learning_rows: list[tuple[UserWord, Word]] = []
         unknown_rows: list[tuple[UserWord, Word]] = []
+        due_review_total = 0
         today = date.today()
 
         for user_word, word in rows:
-            if word.id in excluded:
-                continue
-
             status = WordStatus(user_word.status)
             if status == WordStatus.MASTERED:
+                if word.id in excluded:
+                    continue
                 mastered_rows.append((user_word, word))
             elif status in (WordStatus.LEARNING, WordStatus.REVIEWING):
                 if user_word.next_review_date is not None and user_word.next_review_date <= today:
+                    due_review_total += 1
+                    if word.id in excluded:
+                        continue
                     due_review_rows.append((user_word, word))
                 else:
+                    if word.id in excluded:
+                        continue
                     learning_rows.append((user_word, word))
             else:
+                if word.id in excluded:
+                    continue
                 unknown_rows.append((user_word, word))
 
         due_review_rows.sort(
@@ -161,4 +169,5 @@ class WordSelector:
             review_words=review_words,
             scaffold_words=scaffold_words,
             avoid_words=avoid_words,
+            due_review_total=due_review_total,
         )

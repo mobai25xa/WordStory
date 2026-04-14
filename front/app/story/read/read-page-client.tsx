@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowLeft, Star, X } from "lucide-react"
+import { ArrowLeft, Languages, Sparkles, Star, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -139,6 +139,7 @@ export default function ReadPageClient() {
   const [story, setStory] = useState<StoryDetailResponse | null>(null)
   const [activeWordId, setActiveWordId] = useState<string | null>(null)
   const [ratings, setRatings] = useState<Record<string, WordRating>>({})
+  const [showTranslation, setShowTranslation] = useState(false)
   const [favoritePending, setFavoritePending] = useState(false)
   const [completing, setCompleting] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -179,6 +180,7 @@ export default function ReadPageClient() {
         setStory(response)
         setActiveWordId(null)
         setRatings({})
+        setShowTranslation(false)
       } catch (err) {
         if (!mounted) return
         const message = err instanceof ApiError ? err.message : "加载故事详情失败，请稍后重试。"
@@ -234,9 +236,14 @@ export default function ReadPageClient() {
   const totalWords = resolvedStory.target_words.length
   const progressValue = totalWords === 0 ? 0 : Math.round((ratedCount / totalWords) * 100)
   const allRated = totalWords > 0 && ratedCount === totalWords
+  const hasTranslation = Boolean(resolvedStory.translation?.trim())
 
   function getQuizHref(storyId: string): string {
     return `/story/quiz?storyId=${encodeURIComponent(storyId)}`
+  }
+
+  function getContinueHref(storyId: string): string {
+    return `/story/continue?storyId=${encodeURIComponent(storyId)}`
   }
 
   async function handleFavoriteToggle() {
@@ -351,6 +358,7 @@ export default function ReadPageClient() {
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <Badge variant="secondary">新词 {resolvedStory.new_word_count}</Badge>
             <Badge variant="secondary">复习 {resolvedStory.review_word_count}</Badge>
+            {resolvedStory.chapter_number ? <Badge variant="secondary">第 {resolvedStory.chapter_number} 章</Badge> : null}
             {resolvedStory.theme && <Badge variant="secondary">{resolvedStory.theme}</Badge>}
           </div>
           <article className="text-base leading-8 text-foreground whitespace-pre-wrap">
@@ -380,6 +388,47 @@ export default function ReadPageClient() {
               )
             })}
           </article>
+        </Card>
+
+        <Card className="p-5 rounded-2xl border border-border shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">中文译文</h2>
+              <p className="text-xs text-muted-foreground mt-1">
+                {hasTranslation ? "可展开查看整篇译文" : "当前故事暂无译文"}
+              </p>
+            </div>
+            {hasTranslation ? (
+              <Button variant="outline" className="rounded-xl" onClick={() => setShowTranslation((value) => !value)}>
+                <Languages className="w-4 h-4 mr-2" />
+                {showTranslation ? "收起译文" : "查看译文"}
+              </Button>
+            ) : null}
+          </div>
+          {showTranslation && hasTranslation ? (
+            <article className="mt-4 whitespace-pre-wrap text-sm leading-7 text-foreground">
+              {resolvedStory.translation}
+            </article>
+          ) : null}
+        </Card>
+
+        <Card className="p-5 rounded-2xl border border-border shadow-sm">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">继续连载</h2>
+              <p className="text-xs text-muted-foreground mt-1">
+                {resolvedStory.chapter_number
+                  ? `当前是第 ${resolvedStory.chapter_number} 章，可以继续生成下一章。`
+                  : "当前故事可以作为系列起点，继续生成下一章。"}
+              </p>
+            </div>
+            <Link href={getContinueHref(resolvedStory.id)}>
+              <Button variant="outline" className="rounded-xl w-full sm:w-auto">
+                <Sparkles className="w-4 h-4 mr-2" />
+                续写下一章
+              </Button>
+            </Link>
+          </div>
         </Card>
 
         <Card className="p-5 rounded-2xl border border-border shadow-sm">

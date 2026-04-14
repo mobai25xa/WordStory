@@ -15,6 +15,8 @@ export interface StoryDetailResponse {
   title: string
   content: string
   translation?: string | null
+  series_id?: string | null
+  chapter_number?: number | null
   level: string
   theme?: string | null
   style?: string | null
@@ -51,6 +53,9 @@ export interface StoryGenerateRequest {
   story_length?: StoryLength
   new_word_count?: number
   include_review?: boolean
+  include_translation?: boolean
+  series_id?: string
+  continue_from_story_id?: string
 }
 
 export interface StoryCompleteRequest {

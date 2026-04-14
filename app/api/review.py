@@ -15,6 +15,7 @@ from app.schemas.review import (
     ReviewSummaryResponse,
 )
 from app.services.memory_service import MemoryService
+from app.services.study_tracking_service import StudyTrackingService
 
 router = APIRouter()
 
@@ -88,6 +89,7 @@ async def rate_flashcard(
         word_id=word_id,
         quality=payload.quality,
     )
+    await StudyTrackingService(db).track_review_rating(current_user.id)
     return FlashcardRateResponse(
         word_id=word_id,
         status=WordStatus(user_word.status),

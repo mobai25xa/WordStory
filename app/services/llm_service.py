@@ -17,6 +17,7 @@ class StoryGenerationPrompt:
     custom_prompt: str | None
     story_length: StoryLength
     target_words: list[str]
+    series_context: str | None = None
 
 
 class OpenAICompatibleLLMService:
@@ -26,50 +27,28 @@ class OpenAICompatibleLLMService:
         self.default_model = settings.llm_model
 
     async def generate_story(self, user: User, payload: StoryGenerationPrompt) -> str:
-        api_base_url = self._resolve_api_base_url(user)
-        api_key = self._resolve_api_key(user)
-        model = self._resolve_model(user)
         target_length = STORY_WORD_COUNT[payload.story_length]
-
-        request_body = {
-            "model": model,
-            "messages": [
+        return await self._chat_completion(
+            user=user,
+            messages=[
                 {"role": "system", "content": self._build_system_prompt(target_length=target_length)},
                 {"role": "user", "content": self._build_user_prompt(payload=payload, target_length=target_length)},
             ],
-            "temperature": 0.8,
-            "max_tokens": self._estimate_max_tokens(payload.story_length),
-        }
+            temperature=0.8,
+            max_tokens=self._estimate_max_tokens(payload.story_length),
+        )
 
-        headers = {
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        }
-
-        try:
-            async with httpx.AsyncClient(timeout=httpx.Timeout(60.0, connect=10.0)) as client:
-                response = await client.post(
-                    f"{api_base_url}/chat/completions",
-                    headers=headers,
-                    json=request_body,
-                )
-        except httpx.HTTPError as exc:
-            raise LLMServiceError("Unable to reach the configured LLM service") from exc
-
-        if response.status_code >= 400:
-            provider_message = self._extract_error_message(response)
-            raise LLMServiceError(provider_message)
-
-        try:
-            payload_json = response.json()
-        except ValueError as exc:
-            raise LLMServiceError("The LLM service returned invalid JSON") from exc
-
-        content = self._extract_message_content(payload_json)
-        if not content:
-            raise LLMServiceError("The LLM service returned an empty story")
-
-        return content.strip()
+    async def generate_translation(self, user: User, story_content: str) -> str:
+        estimated_max_tokens = max(800, min(2400, len(story_content.split()) * 4))
+        return await self._chat_completion(
+            user=user,
+            messages=[
+                {"role": "system", "content": self._build_translation_system_prompt()},
+                {"role": "user", "content": self._build_translation_user_prompt(story_content)},
+            ],
+            temperature=0.2,
+            max_tokens=estimated_max_tokens,
+        )
 
     async def list_models(
         self,
@@ -129,6 +108,52 @@ class OpenAICompatibleLLMService:
             raise LLMServiceError("The LLM model is not configured")
         return model
 
+    async def _chat_completion(
+        self,
+        *,
+        user: User,
+        messages: list[dict[str, str]],
+        temperature: float,
+        max_tokens: int,
+    ) -> str:
+        api_base_url = self._resolve_api_base_url(user)
+        api_key = self._resolve_api_key(user)
+        model = self._resolve_model(user)
+        request_body = {
+            "model": model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(60.0, connect=10.0)) as client:
+                response = await client.post(
+                    f"{api_base_url}/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json=request_body,
+                )
+        except httpx.HTTPError as exc:
+            raise LLMServiceError("Unable to reach the configured LLM service") from exc
+
+        if response.status_code >= 400:
+            provider_message = self._extract_error_message(response)
+            raise LLMServiceError(provider_message)
+
+        try:
+            payload_json = response.json()
+        except ValueError as exc:
+            raise LLMServiceError("The LLM service returned invalid JSON") from exc
+
+        content = self._extract_message_content(payload_json)
+        if not content:
+            raise LLMServiceError("The LLM service returned an empty response")
+
+        return content.strip()
+
     @staticmethod
     def _build_system_prompt(target_length: int) -> str:
         return (
@@ -141,7 +166,7 @@ class OpenAICompatibleLLMService:
     def _build_user_prompt(payload: StoryGenerationPrompt, target_length: int) -> str:
         target_words = ", ".join(payload.target_words)
         custom_prompt = payload.custom_prompt.strip() if payload.custom_prompt else "None"
-        return (
+        prompt = (
             f"Theme: {payload.theme}\n"
             f"Style: {payload.style}\n"
             f"Story length target: about {target_length} English words\n"
@@ -154,6 +179,28 @@ class OpenAICompatibleLLMService:
             "- Do not output bullet points or section headers.\n"
             "- Output English only."
         )
+        if payload.series_context:
+            prompt += (
+                "\n"
+                "Continuation context from the previous chapter:\n"
+                f"{payload.series_context.strip()}\n"
+                "Additional continuation requirement:\n"
+                "- Continue naturally from the context above while still making this chapter readable on its own."
+            )
+        return prompt
+
+    @staticmethod
+    def _build_translation_system_prompt() -> str:
+        return (
+            "You are a precise translator for Chinese English learners. "
+            "Translate the full English story into fluent Simplified Chinese. "
+            "Preserve paragraph breaks and narrative meaning. "
+            "Output only the Chinese translation."
+        )
+
+    @staticmethod
+    def _build_translation_user_prompt(story_content: str) -> str:
+        return f"Translate the following English story into Simplified Chinese:\n\n{story_content}"
 
     @staticmethod
     def _estimate_max_tokens(story_length: StoryLength) -> int:

@@ -12,6 +12,9 @@ class StoryGenerateRequest(BaseModel):
     story_length: StoryLength = StoryLength.MEDIUM
     new_word_count: int = Field(default=6, ge=1, le=30)
     include_review: bool = True
+    include_translation: bool = True
+    series_id: UUID | None = None
+    continue_from_story_id: UUID | None = None
 
 
 class StoryWordItem(BaseModel):
@@ -38,6 +41,8 @@ class StoryDetailResponse(BaseModel):
     title: str
     content: str
     translation: str | None = None
+    series_id: UUID | None = None
+    chapter_number: int | None = None
     level: str
     theme: str | None = None
     style: str | None = None

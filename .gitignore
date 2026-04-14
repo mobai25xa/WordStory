@@ -3,5 +3,6 @@ __pycache__/
 .venv/
 .env
 .pytest_cache/
+pytest-cache-files-*/
 .mypy_cache/
 .DS_Store

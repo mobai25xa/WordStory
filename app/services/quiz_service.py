@@ -15,6 +15,7 @@ from app.schemas.quiz import (
     QuizSubmitRequest,
     QuizSubmitResponse,
 )
+from app.services.study_tracking_service import StudyTrackingService
 
 
 def _extract_meaning(word: Word) -> str:
@@ -33,6 +34,7 @@ def _extract_meaning(word: Word) -> str:
 class QuizService:
     def __init__(self, db: AsyncSession):
         self.db = db
+        self.study_tracking_service = StudyTrackingService(db)
 
     async def _get_story_words(self, story_id: UUID, user_id: UUID) -> list[Word]:
         story_stmt = select(Story).where(Story.id == story_id, Story.user_id == user_id)
@@ -116,6 +118,13 @@ class QuizService:
         total = len(results)
         correct_count = sum(1 for item in results if item.is_correct)
         accuracy = round((correct_count / total) * 100, 2) if total else 0.0
+
+        if total > 0:
+            await self.study_tracking_service.track_quiz_submission(
+                user_id=user_id,
+                total_questions=total,
+                correct_count=correct_count,
+            )
 
         return QuizSubmitResponse(
             story_id=story_id,
